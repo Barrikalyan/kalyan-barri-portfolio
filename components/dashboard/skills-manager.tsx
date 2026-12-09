@@ -7,9 +7,14 @@ import { FiPlus, FiTrash2, FiEdit2, FiX } from "react-icons/fi";
 interface SkillsManagerProps {
   skills: Skill[];
   onRefresh: () => void;
+  readOnly?: boolean;
 }
 
-export function SkillsManager({ skills, onRefresh }: SkillsManagerProps) {
+export function SkillsManager({
+  skills,
+  onRefresh,
+  readOnly = false,
+}: SkillsManagerProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
   const [formData, setFormData] = useState({
@@ -131,7 +136,7 @@ export function SkillsManager({ skills, onRefresh }: SkillsManagerProps) {
       )}
 
       {/* Confirm Modal */}
-      {confirmState.show && (
+      {!readOnly && confirmState.show && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="w-full max-w-sm bg-slate-900 rounded-lg p-5 shadow-xl border border-blue-800">
             <h4 className="text-lg font-bold mb-2">Confirm Delete</h4>
@@ -145,12 +150,14 @@ export function SkillsManager({ skills, onRefresh }: SkillsManagerProps) {
       )}
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">Skills</h2>
-        <button
-          onClick={() => handleOpenModal()}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-lg hover:from-blue-700 hover:to-cyan-600 transition"
-        >
-          <FiPlus /> Add Skill
-        </button>
+        {!readOnly && (
+          <button
+            onClick={() => handleOpenModal()}
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-lg hover:from-blue-700 hover:to-cyan-600 transition"
+          >
+            <FiPlus /> Add Skill
+          </button>
+        )}
       </div>
 
       {/* Skills by Category */}
@@ -180,22 +187,24 @@ export function SkillsManager({ skills, onRefresh }: SkillsManagerProps) {
                       </span>
                     </div>
                   </div>
-                  <div className="flex gap-2 ml-2">
-                    <button
-                      onClick={() => handleOpenModal(skill)}
-                      className="p-1.5 hover:bg-blue-600/20 rounded transition"
-                      title="Edit"
-                    >
-                      <FiEdit2 className="text-blue-600 w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(skill._id)}
-                      className="p-1.5 hover:bg-red-600/20 rounded transition"
-                      title="Delete"
-                    >
-                      <FiTrash2 className="text-red-600 w-4 h-4" />
-                    </button>
-                  </div>
+                  {!readOnly && (
+                    <div className="flex gap-2 ml-2">
+                      <button
+                        onClick={() => handleOpenModal(skill)}
+                        className="p-1.5 hover:bg-blue-600/20 rounded transition"
+                        title="Edit"
+                      >
+                        <FiEdit2 className="text-blue-600 w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(skill._id)}
+                        className="p-1.5 hover:bg-red-600/20 rounded transition"
+                        title="Delete"
+                      >
+                        <FiTrash2 className="text-red-600 w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
                 </motion.div>
               ))}
             </div>
@@ -204,7 +213,7 @@ export function SkillsManager({ skills, onRefresh }: SkillsManagerProps) {
       </div>
 
       {/* Modal */}
-      {isModalOpen && (
+      {!readOnly && isModalOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

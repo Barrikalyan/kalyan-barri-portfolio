@@ -249,6 +249,15 @@ const fallbackSkills: Skill[] = [
 export async function getPortfolioData(
   options: { fallbackOnError?: boolean } = {},
 ): Promise<PortfolioData> {
+  if (import.meta.env.PROD) {
+    return {
+      personalInfo: fallbackPersonalInfo,
+      projects: fallbackProjects,
+      certificates: fallbackCertificates,
+      skills: fallbackSkills,
+    };
+  }
+
   const fallbackOnError = options.fallbackOnError ?? true;
   const loadWithFallback = <T>(load: () => Promise<T>, fallback: T) =>
     load().catch((error: unknown) => {

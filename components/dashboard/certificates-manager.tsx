@@ -7,6 +7,7 @@ import { FiPlus, FiTrash2, FiEdit2, FiX } from "react-icons/fi";
 interface CertificatesManagerProps {
   certificates: Certificate[];
   onRefresh: () => void;
+  readOnly?: boolean;
 }
 
 const toBase64 = (file: File) => new Promise<string>((resolve, reject) => {
@@ -16,7 +17,11 @@ const toBase64 = (file: File) => new Promise<string>((resolve, reject) => {
   reader.onerror = reject;
 });
 
-export function CertificatesManager({ certificates, onRefresh }: CertificatesManagerProps) {
+export function CertificatesManager({
+  certificates,
+  onRefresh,
+  readOnly = false,
+}: CertificatesManagerProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCertificate, setEditingCertificate] = useState<Certificate | null>(null);
   const [formData, setFormData] = useState({
@@ -144,7 +149,7 @@ export function CertificatesManager({ certificates, onRefresh }: CertificatesMan
         </div>
       )}
 
-      {confirmState.show && (
+      {!readOnly && confirmState.show && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="w-full max-w-sm rounded-lg border border-blue-800 bg-slate-900 p-5 shadow-xl">
             <h4 className="mb-2 text-lg font-bold">Confirm Delete</h4>
@@ -169,12 +174,14 @@ export function CertificatesManager({ certificates, onRefresh }: CertificatesMan
 
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">Certificates</h2>
-        <button
-          onClick={() => handleOpenModal()}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-lg hover:from-blue-700 hover:to-cyan-600 transition"
-        >
-          <FiPlus /> Add Certificate
-        </button>
+        {!readOnly && (
+          <button
+            onClick={() => handleOpenModal()}
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-lg hover:from-blue-700 hover:to-cyan-600 transition"
+          >
+            <FiPlus /> Add Certificate
+          </button>
+        )}
       </div>
 
       {/* Certificates Grid */}
@@ -191,22 +198,24 @@ export function CertificatesManager({ certificates, onRefresh }: CertificatesMan
                 <h3 className="font-semibold text-lg">{certificate.title}</h3>
                 <p className="text-sm text-blue-400 mt-1">{certificate.issuer}</p>
               </div>
-              <div className="flex gap-2 flex-shrink-0">
-                <button
-                  onClick={() => handleOpenModal(certificate)}
-                  className="p-2 hover:bg-blue-600/20 rounded transition"
-                  title="Edit"
-                >
-                  <FiEdit2 className="text-blue-600 w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => handleDelete(certificate._id)}
-                  className="p-2 hover:bg-red-600/20 rounded transition"
-                  title="Delete"
-                >
-                  <FiTrash2 className="text-red-600 w-4 h-4" />
-                </button>
-              </div>
+              {!readOnly && (
+                <div className="flex gap-2 flex-shrink-0">
+                  <button
+                    onClick={() => handleOpenModal(certificate)}
+                    className="p-2 hover:bg-blue-600/20 rounded transition"
+                    title="Edit"
+                  >
+                    <FiEdit2 className="text-blue-600 w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(certificate._id)}
+                    className="p-2 hover:bg-red-600/20 rounded transition"
+                    title="Delete"
+                  >
+                    <FiTrash2 className="text-red-600 w-4 h-4" />
+                  </button>
+                </div>
+              )}
             </div>
 
             <p className="text-xs text-[color:var(--muted)] mb-3">{certificate.date}</p>
@@ -226,7 +235,7 @@ export function CertificatesManager({ certificates, onRefresh }: CertificatesMan
       </div>
 
       {/* Modal */}
-      {isModalOpen && (
+      {!readOnly && isModalOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

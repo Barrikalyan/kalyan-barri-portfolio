@@ -80,7 +80,7 @@ JSON Files (data/*.json)
 1. **Login** as admin (use your auth system)
 2. **Click Admin Dashboard**
 3. **Select a tab**: Projects, Skills, or Certificates
-4. **CRUD Operations:**
+4. **Local development CRUD operations:**
    - ➕ **Add** - Click "Add Project/Skill/Certificate"
    - ✏️ **Edit** - Click the pencil icon on any item
    - 🗑️ **Delete** - Click the trash icon (with confirmation)
@@ -89,6 +89,8 @@ JSON Files (data/*.json)
    - ✅ Created successfully!
    - ✅ Updated successfully!
    - ✅ Deleted successfully!
+
+The deployed production dashboard is read-only and displays the hard-coded data from `lib/site-data.ts`. Update that file and redeploy to publish changes.
 
 ---
 
@@ -116,13 +118,7 @@ To change the backend port, edit `server.js` and update the `/api` proxy target 
 const PORT = 3001; // Change this to any available port
 ```
 
-For a deployed frontend, set `VITE_API_BASE_URL` to the backend API URL before building:
-
-```text
-VITE_API_BASE_URL=https://your-api-host.example/api
-```
-
-Without this setting, the client uses the same-origin `/api` path. Vite only provides the local development proxy; production hosting must route `/api` to the backend or configure `VITE_API_BASE_URL`.
+Production builds use the hard-coded fallback data and do not call the local JSON API. To enable production CRUD later, connect a hosted API backed by persistent storage.
 
 ---
 
@@ -175,11 +171,7 @@ Without this setting, the client uses the same-origin `/api` path. Vite only pro
 
 ## 🚀 Production Deployment (Optional)
 
-For production, you can:
-
-1. **Use a database** (MongoDB, PostgreSQL, etc.) instead of JSON files
-2. **Deploy backend separately** (Heroku, Railway, Render)
-3. **Update API_BASE_URL** to production server
+The current production dashboard is read-only. For production CRUD, deploy an API with persistent storage (such as a database or hosted CMS); local JSON files are not shared with Vercel deployments.
 
 ---
 

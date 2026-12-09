@@ -15,6 +15,7 @@ interface DashboardProps {
 
 export function Dashboard({ onClose }: DashboardProps) {
   const { logout } = useAuth();
+  const isReadOnly = import.meta.env.PROD;
   const [activeTab, setActiveTab] = useState<"projects" | "skills" | "certificates">(
     "projects"
   );
@@ -26,7 +27,7 @@ export function Dashboard({ onClose }: DashboardProps) {
     if (showLoading) setIsLoading(true);
     setLoadError(null);
     try {
-      const portfolioData = await getPortfolioData({ fallbackOnError: false });
+      const portfolioData = await getPortfolioData({ fallbackOnError: isReadOnly });
       setData(portfolioData);
       if (broadcastChange) {
         window.dispatchEvent(new Event("portfolio-data-changed"));
@@ -36,7 +37,7 @@ export function Dashboard({ onClose }: DashboardProps) {
     } finally {
       if (showLoading) setIsLoading(false);
     }
-  }, []);
+  }, [isReadOnly]);
 
   useEffect(() => {
     void loadData();
@@ -121,6 +122,11 @@ export function Dashboard({ onClose }: DashboardProps) {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        {isReadOnly && (
+          <div className="mb-6 rounded-lg border border-blue-500/40 bg-blue-500/10 p-4 text-blue-200">
+            Production dashboard is read-only. Update the hard-coded data and redeploy to publish changes.
+          </div>
+        )}
         {loadError && (
           <div role="alert" className="mb-6 rounded-lg border border-red-500/50 bg-red-500/10 p-4 text-red-300">
             Dashboard data could not be refreshed: {loadError}
@@ -160,15 +166,24 @@ export function Dashboard({ onClose }: DashboardProps) {
           transition={{ duration: 0.3 }}
         >
           {activeTab === "projects" && (
-            <ProjectsManager projects={data.projects} onRefresh={handleRefresh} />
+            <ProjectsManager
+              projects={data.projects}
+              onRefresh={handleRefresh}
+              readOnly={isReadOnly}
+            />
           )}
           {activeTab === "skills" && (
-            <SkillsManager skills={data.skills} onRefresh={handleRefresh} />
+            <SkillsManager
+              skills={data.skills}
+              onRefresh={handleRefresh}
+              readOnly={isReadOnly}
+            />
           )}
           {activeTab === "certificates" && (
             <CertificatesManager
               certificates={data.certificates}
               onRefresh={handleRefresh}
+              readOnly={isReadOnly}
             />
           )}
         </motion.div>
