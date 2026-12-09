@@ -41,7 +41,6 @@ export interface PersonalInfo {
   socialLinks: {
     github?: string
     linkedin?: string
-    instagram?: string
     twitter?: string
   }
 }

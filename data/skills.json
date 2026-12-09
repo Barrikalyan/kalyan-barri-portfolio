@@ -125,5 +125,14 @@
     "name": "Postgresql",
     "category": "Database",
     "proficiency": 81
+  },
+  {
+    "_id": "r0bf0ooel",
+    "_type": "skill",
+    "_createdAt": "2026-12-09T15:41:52.915Z",
+    "_updatedAt": "2026-12-09T15:41:52.915Z",
+    "name": "Bootstrap",
+    "category": "Frontend",
+    "proficiency": 75
   }
 ]

@@ -71,10 +71,6 @@ export function CertificatesManager({ certificates, onRefresh }: CertificatesMan
     setIsUploading(true);
 
     try {
-      if (imageFile && imageFile.size > 3 * 1024 * 1024) {
-        throw new Error("Certificate images must be 3 MB or smaller.");
-      }
-
       let imageUrl = editingCertificate?.image?.asset?.url || "";
       if (imageFile) {
         imageUrl = await toBase64(imageFile);
