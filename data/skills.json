@@ -98,13 +98,32 @@
   {
     "_id": "skill-17",
     "category": "AI/ML",
-    "name": "AI Agents n8n Workflow",
-    "proficiency": 86
+    "name": "n8n workflow automation",
+    "proficiency": 86,
+    "_updatedAt": "2026-12-09T10:30:23.643Z"
   },
   {
     "_id": "skill-18",
     "category": "Tools",
     "name": "Git",
     "proficiency": 93
+  },
+  {
+    "_id": "o6f8hpq1d",
+    "_type": "skill",
+    "_createdAt": "2026-12-09T10:24:48.565Z",
+    "_updatedAt": "2026-12-09T10:24:48.565Z",
+    "name": "Docker",
+    "category": "Tools",
+    "proficiency": 75
+  },
+  {
+    "_id": "ucmwwq8n8",
+    "_type": "skill",
+    "_createdAt": "2026-12-09T10:28:39.328Z",
+    "_updatedAt": "2026-12-09T10:28:39.328Z",
+    "name": "Postgresql",
+    "category": "Database",
+    "proficiency": 81
   }
 ]

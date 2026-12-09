@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { getPortfolioData, type PortfolioData } from "@/lib/site-data";
@@ -20,22 +20,29 @@ export function Dashboard({ onClose }: DashboardProps) {
   );
   const [data, setData] = useState<PortfolioData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const loadData = async () => {
-      setIsLoading(true);
-      const portfolioData = await getPortfolioData();
+  const loadData = useCallback(async (showLoading = true, broadcastChange = false) => {
+    if (showLoading) setIsLoading(true);
+    setLoadError(null);
+    try {
+      const portfolioData = await getPortfolioData({ fallbackOnError: false });
       setData(portfolioData);
-      setIsLoading(false);
-    };
-    loadData();
+      if (broadcastChange) {
+        window.dispatchEvent(new Event("portfolio-data-changed"));
+      }
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Unable to load dashboard data.");
+    } finally {
+      if (showLoading) setIsLoading(false);
+    }
   }, []);
 
-  const handleRefresh = async () => {
-    const portfolioData = await getPortfolioData();
-    setData(portfolioData);
-    window.dispatchEvent(new Event("portfolio-data-changed"));
-  };
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleRefresh = () => loadData(false, true);
 
   const handleLogout = () => {
     logout();
@@ -46,8 +53,24 @@ export function Dashboard({ onClose }: DashboardProps) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin w-12 h-12 border-4 border-blue-600 border-t-cyan-400 rounded-full mb-4 mx-auto" />
-          <p>Loading Dashboard...</p>
+          {loadError ? (
+            <>
+              <p className="mb-4 text-red-400">
+                Could not load dashboard data: {loadError}
+              </p>
+              <button
+                onClick={() => void loadData()}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+              >
+                Retry
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="animate-spin w-12 h-12 border-4 border-blue-600 border-t-cyan-400 rounded-full mb-4 mx-auto" />
+              <p>Loading Dashboard...</p>
+            </>
+          )}
         </div>
       </div>
     );
@@ -98,6 +121,11 @@ export function Dashboard({ onClose }: DashboardProps) {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        {loadError && (
+          <div role="alert" className="mb-6 rounded-lg border border-red-500/50 bg-red-500/10 p-4 text-red-300">
+            Dashboard data could not be refreshed: {loadError}
+          </div>
+        )}
         {/* Tab Navigation */}
         <div className="flex flex-wrap gap-2 mb-8 border-b border-blue-800/30 pb-4">
           {tabs.map((tab) => {

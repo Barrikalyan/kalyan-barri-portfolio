@@ -152,6 +152,7 @@ const fallbackSkills: Skill[] = [
   { _id: "skill-14", category: "Database", name: "MongoDB", proficiency: 85 },
   { _id: "skill-15", category: "Database", name: "MySQL", proficiency: 82 },
 
+
   // AI & Workflows
   { _id: "skill-16", category: "AI/ML", name: "Prompt Engineering", proficiency: 89 },
   { _id: "skill-17", category: "AI/ML", name: "AI Agents n8n Workflow", proficiency: 86 },
@@ -160,26 +161,26 @@ const fallbackSkills: Skill[] = [
   { _id: "skill-18", category: "Tools", name: "Git", proficiency: 93 },
 ];
 
-export async function getPortfolioData(): Promise<PortfolioData> {
-  try {
-    const [projects, certificates, skills] = await Promise.all([
-      projectsAPI.getAll().catch(() => null),
-      certificatesAPI.getAll().catch(() => null),
-      skillsAPI.getAll().catch(() => null),
-    ]);
+export async function getPortfolioData(
+  options: { fallbackOnError?: boolean } = {},
+): Promise<PortfolioData> {
+  const fallbackOnError = options.fallbackOnError ?? true;
+  const loadWithFallback = <T>(load: () => Promise<T>, fallback: T) =>
+    load().catch((error: unknown) => {
+      if (!fallbackOnError) throw error;
+      return fallback;
+    });
 
-    return {
-      personalInfo: fallbackPersonalInfo,
-      projects: projects?.length > 0 ? projects : fallbackProjects,
-      certificates: certificates?.length > 0 ? certificates : fallbackCertificates,
-      skills: skills?.length > 0 ? skills : fallbackSkills,
-    };
-  } catch {
-    return {
-      personalInfo: fallbackPersonalInfo,
-      projects: fallbackProjects,
-      certificates: fallbackCertificates,
-      skills: fallbackSkills,
-    };
-  }
+  const [projects, certificates, skills] = await Promise.all([
+    loadWithFallback(() => projectsAPI.getAll(), fallbackProjects),
+    loadWithFallback(() => certificatesAPI.getAll(), fallbackCertificates),
+    loadWithFallback(() => skillsAPI.getAll(), fallbackSkills),
+  ]);
+
+  return {
+    personalInfo: fallbackPersonalInfo,
+    projects,
+    certificates,
+    skills,
+  };
 }

@@ -25,28 +25,9 @@ const projectsFile = path.join(dataDir, 'projects.json');
 const skillsFile = path.join(dataDir, 'skills.json');
 const certificatesFile = path.join(dataDir, 'certificates.json');
 
-// Initialize files if they don't exist
-const initializeFiles = () => {
-  if (!fs.existsSync(projectsFile)) {
-    fs.writeFileSync(projectsFile, JSON.stringify([], null, 2));
-  }
-  if (!fs.existsSync(skillsFile)) {
-    fs.writeFileSync(skillsFile, JSON.stringify([], null, 2));
-  }
-  if (!fs.existsSync(certificatesFile)) {
-    fs.writeFileSync(certificatesFile, JSON.stringify([], null, 2));
-  }
-};
-
-initializeFiles();
-
 // Utility functions
 const readData = (file) => {
-  try {
-    return JSON.parse(fs.readFileSync(file, 'utf-8'));
-  } catch (error) {
-    return [];
-  }
+  return JSON.parse(fs.readFileSync(file, 'utf-8'));
 };
 
 const writeData = (file, data) => {
@@ -71,16 +52,15 @@ const mergeById = (baseItems, incomingItems) => {
   return Array.from(itemsById.values());
 };
 
-const seedFileIfNeeded = (file, defaults) => {
-  const existing = readData(file);
-  if (existing.length === 0) {
+const initializeDataFile = (file, defaults) => {
+  if (!fs.existsSync(file)) {
     writeData(file, defaults);
   }
 };
 
-seedFileIfNeeded(projectsFile, seedData.projects);
-seedFileIfNeeded(skillsFile, seedData.skills);
-seedFileIfNeeded(certificatesFile, seedData.certificates);
+initializeDataFile(projectsFile, seedData.projects);
+initializeDataFile(skillsFile, seedData.skills);
+initializeDataFile(certificatesFile, seedData.certificates);
 
 // ==================== PROJECTS ====================
 

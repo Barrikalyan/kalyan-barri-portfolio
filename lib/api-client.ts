@@ -1,115 +1,102 @@
-const API_BASE_URL = 'http://localhost:3001/api';
+import type { Certificate, Project, Skill } from "./types";
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
+
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, options);
+  const body: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message =
+      typeof body === "object" &&
+      body !== null &&
+      "error" in body &&
+      typeof body.error === "string"
+        ? body.error
+        : `Request failed with status ${response.status}`;
+    throw new Error(message);
+  }
+
+  return body as T;
+}
+
+const jsonOptions = (method: "POST" | "PATCH", data: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(data),
+});
 
 // ==================== PROJECTS ====================
 
 export const projectsAPI = {
-  async getAll() {
-    const res = await fetch(`${API_BASE_URL}/projects`);
-    if (!res.ok) throw new Error('Failed to fetch projects');
-    return res.json();
+  getAll() {
+    return request<Project[]>("/projects");
   },
 
-  async create(data: any) {
-    const res = await fetch(`${API_BASE_URL}/projects`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to create project');
-    return res.json();
+  create(data: Omit<Project, "_id">) {
+    return request<Project>("/projects", jsonOptions("POST", data));
   },
 
-  async update(id: string, data: any) {
-    const res = await fetch(`${API_BASE_URL}/projects/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to update project');
-    return res.json();
+  update(id: string, data: Partial<Omit<Project, "_id">>) {
+    return request<Project>(
+      `/projects/${encodeURIComponent(id)}`,
+      jsonOptions("PATCH", data),
+    );
   },
 
-  async delete(id: string) {
-    const res = await fetch(`${API_BASE_URL}/projects/${id}`, {
-      method: 'DELETE',
+  delete(id: string) {
+    return request<{ message: string }>(`/projects/${encodeURIComponent(id)}`, {
+      method: "DELETE",
     });
-    if (!res.ok) throw new Error('Failed to delete project');
-    return res.json();
   },
 };
 
 // ==================== SKILLS ====================
 
 export const skillsAPI = {
-  async getAll() {
-    const res = await fetch(`${API_BASE_URL}/skills`);
-    if (!res.ok) throw new Error('Failed to fetch skills');
-    return res.json();
+  getAll() {
+    return request<Skill[]>("/skills");
   },
 
-  async create(data: any) {
-    const res = await fetch(`${API_BASE_URL}/skills`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to create skill');
-    return res.json();
+  create(data: Omit<Skill, "_id">) {
+    return request<Skill>("/skills", jsonOptions("POST", data));
   },
 
-  async update(id: string, data: any) {
-    const res = await fetch(`${API_BASE_URL}/skills/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to update skill');
-    return res.json();
+  update(id: string, data: Partial<Omit<Skill, "_id">>) {
+    return request<Skill>(
+      `/skills/${encodeURIComponent(id)}`,
+      jsonOptions("PATCH", data),
+    );
   },
 
-  async delete(id: string) {
-    const res = await fetch(`${API_BASE_URL}/skills/${id}`, {
-      method: 'DELETE',
+  delete(id: string) {
+    return request<{ message: string }>(`/skills/${encodeURIComponent(id)}`, {
+      method: "DELETE",
     });
-    if (!res.ok) throw new Error('Failed to delete skill');
-    return res.json();
   },
 };
 
 // ==================== CERTIFICATES ====================
 
 export const certificatesAPI = {
-  async getAll() {
-    const res = await fetch(`${API_BASE_URL}/certificates`);
-    if (!res.ok) throw new Error('Failed to fetch certificates');
-    return res.json();
+  getAll() {
+    return request<Certificate[]>("/certificates");
   },
 
-  async create(data: any) {
-    const res = await fetch(`${API_BASE_URL}/certificates`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to create certificate');
-    return res.json();
+  create(data: Omit<Certificate, "_id">) {
+    return request<Certificate>("/certificates", jsonOptions("POST", data));
   },
 
-  async update(id: string, data: any) {
-    const res = await fetch(`${API_BASE_URL}/certificates/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('Failed to update certificate');
-    return res.json();
+  update(id: string, data: Partial<Omit<Certificate, "_id">>) {
+    return request<Certificate>(
+      `/certificates/${encodeURIComponent(id)}`,
+      jsonOptions("PATCH", data),
+    );
   },
 
-  async delete(id: string) {
-    const res = await fetch(`${API_BASE_URL}/certificates/${id}`, {
-      method: 'DELETE',
+  delete(id: string) {
+    return request<{ message: string }>(`/certificates/${encodeURIComponent(id)}`, {
+      method: "DELETE",
     });
-    if (!res.ok) throw new Error('Failed to delete certificate');
-    return res.json();
   },
 };

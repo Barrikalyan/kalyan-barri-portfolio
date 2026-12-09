@@ -284,7 +284,7 @@ export function SkillsManager({ skills, onRefresh }: SkillsManagerProps) {
 
 // Simple custom dropdown with nice styling
 function Dropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const options = ["Frontend", "Backend", "AI/ML", "Tools"];
+  const options = ["Frontend", "Backend", "Database", "AI/ML", "Tools"];
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
 

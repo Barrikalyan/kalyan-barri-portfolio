@@ -50,6 +50,8 @@ npm run dev
 
 This starts your Vite dev server at `http://localhost:5173`
 
+Keep both terminals running. The Vite development server proxies `/api` requests to the backend on port `3001`; the dashboard reports an API error and offers a retry if the backend is unavailable.
+
 ---
 
 ## 🎯 How It Works
@@ -123,17 +125,19 @@ These files are **automatically created** when you first run the server.
 
 ## ⚙️ Configuration
 
-To change the backend port, edit `server.js`:
+To change the backend port, edit `server.js` and update the `/api` proxy target in `vite.config.ts`.
 
 ```javascript
 const PORT = 3001; // Change this to any available port
 ```
 
-To change the API base URL in frontend, edit `lib/api-client.ts`:
+For a deployed frontend, set `VITE_API_BASE_URL` to the backend API URL before building:
 
-```typescript
-const API_BASE_URL = 'http://localhost:3001/api'; // Adjust if needed
+```text
+VITE_API_BASE_URL=https://your-api-host.example/api
 ```
+
+Without this setting, the client uses the same-origin `/api` path. Vite only provides the local development proxy; production hosting must route `/api` to the backend or configure `VITE_API_BASE_URL`.
 
 ---
 
