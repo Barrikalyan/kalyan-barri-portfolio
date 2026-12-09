@@ -2,7 +2,14 @@ import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { schemaTypes } from "./sanity/schemaTypes";
 
-const runtimeEnv =
+type SanityRuntimeEnv = {
+  VITE_SANITY_PROJECT_ID?: string;
+  NEXT_PUBLIC_SANITY_PROJECT_ID?: string;
+  VITE_SANITY_DATASET?: string;
+  NEXT_PUBLIC_SANITY_DATASET?: string;
+};
+
+const runtimeEnv: SanityRuntimeEnv =
   typeof import.meta !== "undefined" && typeof import.meta.env !== "undefined"
     ? import.meta.env
     : {};

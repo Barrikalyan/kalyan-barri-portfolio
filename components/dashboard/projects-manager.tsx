@@ -77,6 +77,10 @@ export function ProjectsManager({ projects, onRefresh }: ProjectsManagerProps) {
     setIsUploading(true);
 
     try {
+      if (imageFile && imageFile.size > 3 * 1024 * 1024) {
+        throw new Error("Project images must be 3 MB or smaller.");
+      }
+
       let imageUrl = editingProject?.image?.asset?.url || "";
       if (imageFile) {
         imageUrl = await toBase64(imageFile);

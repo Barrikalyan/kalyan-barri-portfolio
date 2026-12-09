@@ -14,8 +14,8 @@ export function AdminPanel() {
     setShowDashboard(false);
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     setShowDashboard(false);
   };
 
@@ -29,7 +29,11 @@ export function AdminPanel() {
             animate={{ scale: 1 }}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
-            onClick={handleLogout}
+            onClick={() =>
+              void handleLogout().catch((error: unknown) =>
+                console.error("Could not end the admin session:", error),
+              )
+            }
             className="flex items-center gap-2 px-4 py-3 rounded-full shadow-2xl transition bg-gradient-to-r from-red-600 to-rose-500 text-white hover:shadow-red-600/50"
             title="Logout"
           >

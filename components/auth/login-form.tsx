@@ -22,9 +22,13 @@ export function LoginForm({ onClose }: LoginFormProps) {
       return;
     }
 
-    const success = await login(email, password);
-    if (!success) {
-      setError("Invalid credentials.");
+    try {
+      const success = await login(email, password);
+      if (!success) setError("Invalid email or password.");
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Unable to sign in right now.",
+      );
     }
   };
 

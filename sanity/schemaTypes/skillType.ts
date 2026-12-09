@@ -17,6 +17,7 @@ export const skillType = {
         list: [
           { title: "Frontend", value: "Frontend" },
           { title: "Backend", value: "Backend" },
+          { title: "Database", value: "Database" },
           { title: "AI/ML", value: "AI/ML" },
           { title: "Tools", value: "Tools" },
         ],

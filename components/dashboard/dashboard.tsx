@@ -44,8 +44,8 @@ export function Dashboard({ onClose }: DashboardProps) {
 
   const handleRefresh = () => loadData(false, true);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     if (onClose) onClose();
   };
 
@@ -110,7 +110,11 @@ export function Dashboard({ onClose }: DashboardProps) {
               </h1>
             </div>
             <button
-              onClick={handleLogout}
+              onClick={() =>
+                void handleLogout().catch((error: unknown) =>
+                  console.error("Could not end the admin session:", error),
+                )
+              }
               className="flex items-center gap-2 px-4 py-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 rounded-lg transition border border-red-600/30"
             >
               <FiLogOut /> Logout

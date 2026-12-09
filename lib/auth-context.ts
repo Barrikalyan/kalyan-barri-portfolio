@@ -1,1 +1,1 @@
-export * from "./auth-context.tsx";
+export * from "./auth-provider";

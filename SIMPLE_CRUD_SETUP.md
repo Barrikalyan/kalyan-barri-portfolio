@@ -1,14 +1,6 @@
-# 🚀 Simple CRUD Admin Dashboard - Setup Guide
+# Portfolio Admin and Sanity Setup
 
-Your admin dashboard now works with a **simple local backend** - no Sanity tokens or credentials needed!
-
-## ✅ What's New?
-
-✔️ Simple Node.js backend with Express  
-✔️ Local JSON file storage  
-✔️ Easy CRUD operations (Create, Read, Update, Delete)  
-✔️ **After login → Perform CRUD operations directly**  
-✔️ Success/Error alerts on every action  
+The admin dashboard stores projects, skills, and certificates in the shared Sanity dataset. Local JSON files are only used by the one-time import command; they are not the live database.
 
 ---
 
@@ -16,41 +8,50 @@ Your admin dashboard now works with a **simple local backend** - no Sanity token
 
 ### Step 1: Install Dependencies
 
-Run this command to install the new backend dependencies:
+Install the project dependencies:
 
 ```bash
 npm install
 ```
 
-This will install:
-- `express` - Backend framework
-- `cors` - Enable cross-origin requests
+### Step 2: Configure Local Environment
 
-### Step 2: Start the Backend Server
+Add these values to `.env.local` in the repository root. Keep existing entries and do not commit this file:
 
-Open a **new terminal** and run:
+```text
+VITE_SANITY_PROJECT_ID=your-sanity-project-id
+VITE_SANITY_DATASET=production
+SANITY_API_TOKEN=your-server-only-editor-token
+ADMIN_EMAIL=your-admin-email
+ADMIN_PASSWORD=your-strong-admin-password
+SESSION_SECRET=your-random-secret-at-least-32-characters
+```
+
+Generate a session secret with:
 
 ```bash
-npm run server
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-You should see:
-```
-✅ Portfolio API Server running at http://localhost:3001
-📁 Data stored in: E:\portfolio\data
+`SANITY_API_TOKEN`, `ADMIN_PASSWORD`, and `SESSION_SECRET` must not use a `VITE_` prefix. Never put the Sanity write token in browser code or share it in chat.
+
+### Step 3: Import Existing Local Content
+
+After configuring `.env.local`, import the current projects, skills, certificates, and local images:
+
+```bash
+npm run sanity:migrate
 ```
 
-### Step 3: Start Your Frontend Dev Server
+The importer creates only documents whose IDs are not already in Sanity. It can be run again safely; existing documents are skipped.
 
-In another terminal, run:
+### Step 4: Start Local Development
 
 ```bash
 npm run dev
 ```
 
-This starts your Vite dev server at `http://localhost:5173`
-
-Keep both terminals running. The Vite development server proxies `/api` requests to the backend on port `3001`; the dashboard reports an API error and offers a retry if the backend is unavailable.
+This starts the local API and Vite. The API reads and writes to Sanity using the server-only token in `.env.local`; local edits therefore appear in the deployed site too.
 
 ---
 
@@ -63,9 +64,9 @@ Frontend (Vite + React)
     ↓
 API Client (lib/api-client.ts)
     ↓
-Express Backend (server.js) on port 3001
+Same-origin API (Vercel functions in production; Express locally)
     ↓
-JSON Files (data/*.json)
+Sanity dataset (production)
 ```
 
 ### Endpoints Available
@@ -90,9 +91,11 @@ JSON Files (data/*.json)
 
 ---
 
+Reads are public. Create, update, and delete requests require the server-verified admin session cookie.
+
 ## 🎮 Using the Dashboard
 
-1. **Login** as admin (use your auth system)
+1. **Login** with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in the environment
 2. **Click Admin Dashboard**
 3. **Select a tab**: Projects, Skills, or Certificates
 4. **CRUD Operations:**
@@ -107,61 +110,34 @@ JSON Files (data/*.json)
 
 ---
 
-## 📁 Data Storage
-
-All data is stored in JSON files:
-
-```
-portfolio/
-└── data/
-    ├── projects.json      (All projects)
-    ├── skills.json        (All skills)
-    └── certificates.json  (All certificates)
-```
-
-These files are **automatically created** when you first run the server.
-
----
-
 ## ⚙️ Configuration
 
-To change the backend port, edit `server.js` and update the `/api` proxy target in `vite.config.ts`.
+For Vercel, add the same environment variables under **Project Settings → Environment Variables**. Set `VITE_SANITY_PROJECT_ID` and `VITE_SANITY_DATASET` as public configuration, and set `SANITY_API_TOKEN`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `SESSION_SECRET` as server-only values for Production (and Preview if used). Redeploy after setting or changing environment variables.
 
-```javascript
-const PORT = 3001; // Change this to any available port
-```
-
-For a deployed frontend, set `VITE_API_BASE_URL` to the backend API URL before building:
-
-```text
-VITE_API_BASE_URL=https://your-api-host.example/api
-```
-
-Without this setting, the client uses the same-origin `/api` path. Vite only provides the local development proxy; production hosting must route `/api` to the backend or configure `VITE_API_BASE_URL`.
+Leave `VITE_API_BASE_URL` unset so the portfolio uses the same-origin `/api` functions. The API token is only used by server-side code. The admin login uses an HttpOnly, signed session cookie; browser local storage is not used to authorize writes.
 
 ---
 
 ## 🆘 Troubleshooting
 
-### ❌ "Cannot POST /api/projects"
-- [ ] Check backend is running: `npm run server`
-- [ ] Verify port 3001 is not in use
-- [ ] Check API URL in `lib/api-client.ts`
+### API reports missing Sanity configuration
+- [ ] Confirm `VITE_SANITY_PROJECT_ID` and `VITE_SANITY_DATASET` are set.
+- [ ] Confirm `SANITY_API_TOKEN` is set in the server environment and has Editor permissions.
+- [ ] Restart `npm run dev` after changing `.env.local`.
 
 ### ❌ "Error saving project"
 - [ ] Check server console for error messages
 - [ ] Ensure all required fields are filled
 - [ ] Check browser DevTools → Network tab
 
-### ❌ Backend won't start
-- [ ] Kill any process using port 3001
-- [ ] Delete `node_modules` and run `npm install` again
-- [ ] Check you're in the correct directory
+### Admin login does not work
+- [ ] Confirm `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `SESSION_SECRET` are set locally and in Vercel.
+- [ ] Use a new strong password; the previous frontend-only login was not secure.
+- [ ] Redeploy after changing Vercel environment variables.
 
-### ❌ Data not persisting
-- [ ] Check `data/` directory exists
-- [ ] Verify `data/*.json` files are created
-- [ ] Check file permissions
+### Existing content is missing
+- [ ] Run `npm run sanity:migrate` after setting the local Sanity environment variables.
+- [ ] Confirm the Vercel project uses the same Sanity project ID and `production` dataset.
 
 ---
 
@@ -174,6 +150,7 @@ Without this setting, the client uses the same-origin `/api` path. Vite only pro
 - `githubUrl` (string)
 - `liveUrl` (string)
 - `featured` (boolean)
+- `image` (PNG, JPEG, GIF, WebP, or AVIF; maximum 3 MB)
 
 ### Skills
 - `name` (string)
@@ -185,27 +162,23 @@ Without this setting, the client uses the same-origin `/api` path. Vite only pro
 - `issuer` (string)
 - `date` (string)
 - `certificateUrl` (string)
+- `image` (PNG, JPEG, GIF, WebP, or AVIF; maximum 3 MB)
 
 ---
 
-## 🚀 Production Deployment (Optional)
+## 🚀 Production Deployment
 
-For production, you can:
-
-1. **Use a database** (MongoDB, PostgreSQL, etc.) instead of JSON files
-2. **Deploy backend separately** (Heroku, Railway, Render)
-3. **Update API_BASE_URL** to production server
+The `api/` functions are deployed alongside the Vite site on Vercel. Add the environment variables above in Vercel, make sure the Sanity API token remains server-only, and redeploy. Admin changes made locally or on the deployed site then write to the same Sanity dataset.
 
 ---
 
 ## ✨ Features
 
-✅ **Zero Configuration** - Works out of the box  
-✅ **Local Development** - No external dependencies  
-✅ **Data Persistence** - Saved in JSON files  
-✅ **CORS Enabled** - Frontend can call backend  
-✅ **Error Handling** - Detailed error messages  
-✅ **Success Alerts** - User feedback on every action  
+✅ **Shared Data** - Sanity stores content for local and deployed sites
+✅ **Protected Writes** - Server-verified login and HttpOnly session cookie
+✅ **Local Development** - Vite proxies requests to the local API
+✅ **Error Handling** - Detailed error messages
+✅ **Success Alerts** - User feedback on every action
 
 ---
 
