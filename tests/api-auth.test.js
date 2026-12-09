@@ -63,7 +63,7 @@ test("content writes reject requests without an authenticated session", async ()
   assert.equal(response.body.error, "Admin login required.");
 });
 
-test("the Vercel handler issues and restores an HttpOnly admin session", async () => {
+test("the Vercel Node handler issues and restores an HttpOnly admin session", async () => {
   const previous = {
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
@@ -75,31 +75,44 @@ test("the Vercel handler issues and restores an HttpOnly admin session", async (
 
   try {
     const { default: api } = await import("../api/index.mjs");
-    const loginResponse = await api.fetch(
-      new Request("https://portfolio.example/api?path=auth/login", {
+    const loginResponse = makeResponse();
+    await api(
+      {
         method: "POST",
+        url: "/api?path=auth/login",
         headers: {
-          "Content-Type": "application/json",
-          Origin: "https://portfolio.example",
+          host: "portfolio.example",
+          origin: "https://portfolio.example",
         },
-        body: JSON.stringify({
+        query: { path: "auth/login" },
+        body: {
           email: "admin@example.com",
           password: "temporary-test-password",
-        }),
-      }),
+        },
+      },
+      loginResponse,
     );
 
-    assert.equal(loginResponse.status, 200);
-    const cookie = loginResponse.headers.get("set-cookie");
+    assert.equal(loginResponse.statusCode, 200);
+    const cookie = loginResponse.headers["Set-Cookie"];
     assert.match(cookie, /HttpOnly/);
     assert.match(cookie, /SameSite=Strict/);
 
-    const sessionResponse = await api.fetch(
-      new Request("https://portfolio.example/api?path=auth/session", {
-        headers: { Cookie: cookie.split(";")[0] },
-      }),
+    const sessionResponse = makeResponse();
+    await api(
+      {
+        method: "GET",
+        url: "/api?path=auth/session",
+        headers: {
+          host: "portfolio.example",
+          cookie: cookie.split(";")[0],
+        },
+        query: { path: "auth/session" },
+      },
+      sessionResponse,
     );
-    assert.deepEqual(await sessionResponse.json(), { authenticated: true });
+
+    assert.deepEqual(sessionResponse.body, { authenticated: true });
   } finally {
     for (const [key, value] of Object.entries(previous)) {
       if (value === undefined) delete process.env[key];
